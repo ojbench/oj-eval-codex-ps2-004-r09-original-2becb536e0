@@ -400,9 +400,17 @@ class Bookstore {
     }
 
     bool cmd_register(const string &rest) {
-        auto tok = split_simple(rest);
-        if (tok.size() != 3) return false;
-        string id = tok[0], pw = tok[1], username = tok[2];
+        size_t p1 = skip_spaces(rest, 0);
+        if (p1 == rest.size()) return false;
+        size_t p2 = next_space(rest, p1);
+        size_t p3 = skip_spaces(rest, p2);
+        if (p3 == rest.size()) return false;
+        size_t p4 = next_space(rest, p3);
+        size_t p5 = skip_spaces(rest, p4);
+        if (p5 > rest.size()) return false;
+        string id = rest.substr(p1, p2 - p1);
+        string pw = rest.substr(p3, p4 - p3);
+        string username = trim(rest.substr(p5));
         if (!valid_id_like(id) || !valid_id_like(pw) || !valid_username(username)) return false;
         if (accounts.count(id)) return false;
         auto a = make_shared<Account>();
@@ -442,9 +450,21 @@ class Bookstore {
 
     bool cmd_useradd(const string &rest) {
         if (current_privilege() < 3) return false;
-        auto tok = split_simple(rest);
-        if (tok.size() != 4) return false;
-        string id = tok[0], pw = tok[1], pri_s = tok[2], username = tok[3];
+        size_t p1 = skip_spaces(rest, 0);
+        if (p1 == rest.size()) return false;
+        size_t p2 = next_space(rest, p1);
+        size_t p3 = skip_spaces(rest, p2);
+        if (p3 == rest.size()) return false;
+        size_t p4 = next_space(rest, p3);
+        size_t p5 = skip_spaces(rest, p4);
+        if (p5 == rest.size()) return false;
+        size_t p6 = next_space(rest, p5);
+        size_t p7 = skip_spaces(rest, p6);
+        if (p7 > rest.size()) return false;
+        string id = rest.substr(p1, p2 - p1);
+        string pw = rest.substr(p3, p4 - p3);
+        string pri_s = rest.substr(p5, p6 - p5);
+        string username = trim(rest.substr(p7));
         int pri = 0;
         if (!valid_id_like(id) || !valid_id_like(pw) || !valid_username(username)) return false;
         if (!parse_int_strict(pri_s, pri, false)) return false;
